@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Image Resizer — Resize Photos Online, No Upload</title>
+<meta name="description" content="Resize JPG, PNG and WebP images to exact pixels, percent or a target file size (KB) right in your browser. Instagram, YouTube and passport presets. No upload, free.">
+<meta name="keywords" content="image resizer, resize image online free, resize photo, resize image to kb, resize image for instagram, bulk image resizer, no upload">
+<link rel="canonical" href="https://ai-factory-hub.pages.dev/tools/image-resizer/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free Image Resizer — Exact Pixels, Percent or Target KB">
+<meta property="og:description" content="Resize photos inside your browser. Your files never leave your device.">
+<meta property="og:url" content="https://ai-factory-hub.pages.dev/tools/image-resizer/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0f17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2322d3ee'/%3E%3Cpath d='M18 40l10-12 8 9 6-7 6 10z' fill='%230b0f17'/%3E%3Ccircle cx='24' cy='22' r='5' fill='%230b0f17'/%3E%3C/svg%3E">
+
+<!-- Google AdSense 보류 -->
+<!-- AdSense 보류: <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Free Image Resizer",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Any (web browser)",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "description": "Resize JPG, PNG and WebP images by pixels, percent or target file size, 100% client-side in the browser. No uploads, no signup."
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"Are my images uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Resizing happens inside your browser with the Canvas API. Your files are never sent to a server."}},
+    {"@type":"Question","name":"How do I resize an image to an exact size like 1080×1080?","acceptedAnswer":{"@type":"Answer","text":"Click the Instagram preset or type 1080 in both width and height, then choose Crop to fill so the photo covers the square without stretching."}},
+    {"@type":"Question","name":"Can I resize an image to a specific file size in KB?","acceptedAnswer":{"@type":"Answer","text":"Yes. Enter a target size such as 200 KB. The tool lowers JPG or WebP quality step by step until the file fits under the target."}},
+    {"@type":"Question","name":"Will resizing reduce quality?","acceptedAnswer":{"@type":"Answer","text":"Making an image smaller keeps it sharp because the tool downsamples in steps. Making it much larger than the original will look soft, as with any resizer."}},
+    {"@type":"Question","name":"Can I resize many photos at once?","acceptedAnswer":{"@type":"Answer","text":"Yes. Drop as many images as you like; the same settings apply to all of them and you can download everything as one ZIP file."}}
+  ]
+}
+</script>
+
+<style>
+:root{
+  --bg:#f6f7fb; --surface:#ffffff; --surface2:#eef1f7; --text:#111827; --muted:#5b6475;
+  --line:#dde2ec; --accent:#0891b2; --accent-ink:#ffffff; --good:#059669; --warn:#b45309;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
+}
+[data-theme="dark"]{
+  --bg:#0b0f17; --surface:#121826; --surface2:#1a2233; --text:#e8ecf4; --muted:#93a0b6;
+  --line:#253047; --accent:#22d3ee; --accent-ink:#07202a; --good:#34d399; --warn:#fbbf24;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;color:var(--text);text-decoration:none}
+.brand svg{width:30px;height:30px}
+.theme-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.hero{text-align:center;padding:28px 0 8px}
+.hero h1{font-size:clamp(28px,4.6vw,44px);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+.hero p{color:var(--muted);margin:0 auto;max-width:640px}
+.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.badges li{font-size:13px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;color:var(--muted)}
+.badges li b{color:var(--good);font-weight:700}
+
+.ad-slot{margin:22px auto;min-height:90px;border:1px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;background:var(--surface2)}
+.ad-slot ins{display:block;width:100%}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.tool{padding:22px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:44px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--surface2)}
+.drop strong{display:block;font-size:20px;margin-bottom:6px}
+.drop span{color:var(--muted);font-size:14px}
+.drop .btn{margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:20px 0 4px}
+.ctl label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.ctl select,.ctl input[type=number]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit}
+.ctl input[type=range]{width:100%;accent-color:var(--accent)}
+.qv{float:right;color:var(--text)}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.summary{display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:18px 0 6px;padding:14px 16px;border-radius:12px;background:var(--surface2)}
+.summary.show{display:flex}
+.summary .big{font-size:18px;font-weight:700}
+.summary .big em{font-style:normal;color:var(--good)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.item{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
+.item img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:var(--surface2)}
+.item .name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .meta{font-size:13px;color:var(--muted)}
+.item .meta b{color:var(--good)}
+.item .meta i{color:var(--warn);font-style:normal}
+.item .bar{height:4px;background:var(--surface2);border-radius:4px;margin-top:6px;overflow:hidden}
+.item .bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.item .act{display:flex;gap:6px}
+.item .act button{padding:8px 12px;font-size:14px}
+.privacy-note{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);margin-top:16px}
+.privacy-note svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--good)}
+
+.compare{display:none;margin-top:18px}
+.compare.show{display:block}
+.compare-box{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:repeating-conic-gradient(var(--surface2) 0 25%,var(--surface) 0 50%) 0 0/20px 20px;max-height:520px;user-select:none;touch-action:none}
+.compare-box img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}
+.compare-box .after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+.compare-box .after img{width:100%;height:100%;object-fit:contain}
+.compare-box .handle{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--accent);cursor:ew-resize}
+.compare-box .handle::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:700}
+.compare-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+
+main article{margin:34px 0}
+main article h2{font-size:26px;letter-spacing:-.01em;margin:36px 0 12px}
+main article h3{font-size:18px;margin:22px 0 6px}
+main article p,main article li{color:var(--muted)}
+main article li strong,main article p strong{color:var(--text)}
+main article ol{padding-left:22px}
+main article li{margin-bottom:8px}
+
+.related{margin:40px 0}
+.related h2{font-size:22px;margin:0 0 14px}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.related a.card{display:block;padding:18px;text-decoration:none;color:var(--text);transition:transform .15s,border-color .15s}
+.related a.card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.related .ic{width:38px;height:38px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;margin-bottom:10px;color:var(--accent)}
+.related .ic svg{width:20px;height:20px}
+.related b{display:block;margin-bottom:4px}
+.related span{font-size:14px;color:var(--muted)}
+
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:13px;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:560px){
+  .item{grid-template-columns:52px 1fr}
+  .item img{width:52px;height:52px}
+  .item .act{grid-column:1/-1}
+  .item .act button{flex:1}
+}
+.related div.card{padding:18px;opacity:.55}
+.related em{display:inline-block;font-style:normal;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-top:8px}
+.mode{display:flex;gap:6px;margin:20px 0 0;flex-wrap:wrap}
+.mode button{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.mode button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.presets button{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.presets button:hover{border-color:var(--accent);color:var(--text)}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#22d3ee"/><path d="M18 40l10-12 8 9 6-7 6 10z" fill="#0b0f17"/><circle cx="24" cy="22" r="5" fill="#0b0f17"/></svg>
+      <span>Free Tools Hub</span>
+    </a>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">☀️ Light</button>
+  </header>
+
+  <section class="hero">
+    <h1>Free Image Resizer</h1>
+    <p>Resize JPG, PNG and WebP to exact pixels, a percentage or a target file size — right in your browser. Your photos never leave your device.</p>
+    <ul class="badges">
+      <li><b>0</b> uploads</li><li>No signup</li><li>No watermark</li><li>Batch + ZIP</li><li>Social media presets</li>
+    </ul>
+  </section>
+
+  <!-- AdSense slot #1 (top, below hero) -->
+  <div class="ad-slot" aria-label="Advertisement">
+<!-- AdSense 보류: <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="1111111111" data-ad-format="auto" data-full-width-responsive="true"></ins> -->
+    <span class="ad-ph">Advertisement</span>
+  </div>
+
+  <main>
+    <section class="card tool" aria-labelledby="toolTitle">
+      <h2 id="toolTitle" class="sr">Image resizer</h2>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Select or drop images">
+        <strong>Drop images here</strong>
+        <span>JPG, PNG, WebP · batch supported · processed locally</span><br>
+        <button class="btn" type="button" id="pickBtn">Select images</button>
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      </div>
+
+      <div class="mode" role="group" aria-label="Resize by">
+        <button type="button" data-mode="px" aria-pressed="true">By pixels</button>
+        <button type="button" data-mode="pct" aria-pressed="false">By percent</button>
+      </div>
+
+      <div class="controls">
+        <div class="ctl" data-for="px">
+          <label for="w">Width (px)</label>
+          <input type="number" id="w" min="1" step="1" placeholder="Auto">
+        </div>
+        <div class="ctl" data-for="px">
+          <label for="h">Height (px)</label>
+          <input type="number" id="h" min="1" step="1" placeholder="Auto">
+        </div>
+        <div class="ctl" data-for="px">
+          <label for="fit">When both are set</label>
+          <select id="fit">
+            <option value="contain">Fit inside (keep ratio)</option>
+            <option value="cover">Crop to fill exact size</option>
+            <option value="pad">Pad to exact size</option>
+            <option value="stretch">Stretch to exact size</option>
+          </select>
+        </div>
+        <div class="ctl" data-for="pct" hidden>
+          <label for="pct">Scale <span class="qv" id="pctv">50%</span></label>
+          <input type="range" id="pct" min="5" max="200" step="5" value="50">
+          <div class="hint">100% keeps the original size.</div>
+        </div>
+        <div class="ctl">
+          <label for="fmt">Output format</label>
+          <select id="fmt">
+            <option value="original" selected>Keep original format</option>
+            <option value="jpeg">JPG</option>
+            <option value="webp">WebP</option>
+            <option value="png">PNG (lossless)</option>
+          </select>
+        </div>
+        <div class="ctl">
+          <label for="kb">Target file size (KB)</label>
+          <input type="number" id="kb" min="5" step="1" placeholder="Optional">
+          <div class="hint">JPG/WebP only. PNG ignores it.</div>
+        </div>
+      </div>
+      <div class="presets" data-for="px" aria-label="Presets">
+        <button type="button" data-p="1080,1080">Instagram 1080×1080</button>
+        <button type="button" data-p="1080,1350">Instagram portrait 1080×1350</button>
+        <button type="button" data-p="1080,1920">Story / Reel 1080×1920</button>
+        <button type="button" data-p="1280,720">YouTube thumbnail 1280×720</button>
+        <button type="button" data-p="1500,500">X header 1500×500</button>
+        <button type="button" data-p="600,600">Passport 600×600</button>
+      </div>
+
+      <div class="summary" id="summary" aria-live="polite">
+        <div class="big" id="sumText"></div>
+        <div class="actions">
+          <button class="btn" type="button" id="zipBtn">Download all (.zip)</button>
+          <button class="btn ghost" type="button" id="clearBtn">Clear</button>
+        </div>
+      </div>
+
+      <ul class="list" id="list"></ul>
+
+      <div class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>Every image is decoded and redrawn by your browser on this device. Nothing is uploaded, stored or logged. Redrawing also removes hidden EXIF metadata such as GPS location.</span>
+      </div>
+    </section>
+
+    <!-- AdSense slot #2 (between tool and guide) -->
+    <div class="ad-slot" aria-label="Advertisement">
+<!-- AdSense 보류: <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="2222222222" data-ad-format="auto" data-full-width-responsive="true"></ins> -->
+      <span class="ad-ph">Advertisement</span>
+    </div>
+
+    <article>
+      <h2>Resize Images Online for Free — Without Uploading Them</h2>
+      <p>Most online resizers send your photo to a remote server, process it there and send it back. That is slow, it often comes with file limits or watermarks, and it means a copy of your picture sits on someone else's computer. This resizer works differently: <strong>the whole job runs in JavaScript inside your browser tab</strong>. Once the page has loaded you can even switch off Wi-Fi and keep resizing.</p>
+
+      <h2>Three Ways to Resize</h2>
+      <ol>
+        <li><strong>Exact pixels.</strong> Type a width, a height or both. Fill in only one and the other is calculated so the picture keeps its shape. Fill in both and choose what happens when the shape differs: fit inside the box, crop to fill it, pad it with a background, or stretch.</li>
+        <li><strong>Percentage.</strong> Scale every image by the same amount, for example 50% to halve both sides. This is handy for shrinking a folder of camera photos before emailing them.</li>
+        <li><strong>Target file size.</strong> Many forms ask for a photo "under 200 KB" or "under 1 MB". Enter the limit and the tool lowers JPG or WebP quality step by step until the file fits, keeping as much quality as the limit allows.</li>
+      </ol>
+
+      <h2>Common Image Sizes</h2>
+      <p>Use the preset buttons for the sizes people search for most. <strong>Instagram</strong> square posts are 1080×1080 and portrait posts 1080×1350. <strong>Stories, Reels and TikTok</strong> use 1080×1920. <strong>YouTube thumbnails</strong> are 1280×720. An <strong>X (Twitter) header</strong> is 1500×500. Many online passport and visa forms accept a 600×600 square photo — always check the exact rule for your country. Presets use "Crop to fill" so the frame is covered without distortion; switch to "Pad" if nothing may be cut off.</p>
+
+      <h2>How to Resize an Image</h2>
+      <ol>
+        <li><strong>Add your images</strong> by dropping them on the box, clicking Select images, or pasting from the clipboard.</li>
+        <li><strong>Pick a method</strong>: pixels, percent or a preset. Add a target size in KB if you need one.</li>
+        <li><strong>Choose the output format.</strong> Keep the original, or pick JPG for photos, PNG for graphics with sharp edges, or WebP for the smallest files on the web.</li>
+        <li><strong>Download</strong> each image, or all of them at once as a ZIP file.</li>
+      </ol>
+
+      <h2>Tips for Sharp Results</h2>
+      <p>Shrinking an image is safe: the tool reduces size in several halving steps, which avoids the jagged edges a single big jump can cause. Enlarging is different — no resizer can invent detail that was never captured, so going far beyond the original size will look soft. If a file is still too heavy after resizing, run it through our <a href="/tools/image-compressor/">Image Compressor</a> or convert it to WebP.</p>
+
+      <h2>Frequently Asked Questions (FAQ)</h2>
+      <h3>Are my images uploaded anywhere?</h3>
+      <p>No. Resizing happens inside your browser with the Canvas API. Your files are never sent to a server.</p>
+      <h3>How do I resize an image to an exact size like 1080×1080?</h3>
+      <p>Click the Instagram preset or type 1080 in both width and height, then choose Crop to fill so the photo covers the square without stretching.</p>
+      <h3>Can I resize an image to a specific file size in KB?</h3>
+      <p>Yes. Enter a target size such as 200 KB. The tool lowers JPG or WebP quality step by step until the file fits under the target.</p>
+      <h3>Will resizing reduce quality?</h3>
+      <p>Making an image smaller keeps it sharp because the tool downsamples in steps. Making it much larger than the original will look soft, as with any resizer.</p>
+      <h3>Can I resize many photos at once?</h3>
+      <p>Yes. Drop as many images as you like; the same settings apply to all of them and you can download everything as one ZIP file.</p>
+    </article>
+
+    <!-- AdSense slot #3 (before related tools) -->
+    <div class="ad-slot" aria-label="Advertisement">
+<!-- AdSense 보류: <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="3333333333" data-ad-format="auto" data-full-width-responsive="true"></ins> -->
+      <span class="ad-ph">Advertisement</span>
+    </div>
+
+    <section class="related" aria-labelledby="relTitle">
+      <h2 id="relTitle">Related Free Tools</h2>
+      <div class="related-grid">
+        <a class="card" href="/tools/image-compressor/">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></div>
+          <b>Image Compressor &amp; WebP Converter</b><span>Shrink JPG, PNG and WebP up to 80% — privately, in your browser.</span>
+        </a>
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h7"/><path d="M17 14l3 3-3 3"/></svg></div>
+          <b>HEIC to JPG Converter</b><span>Turn iPhone HEIC photos into universal JPGs privately.</span><em>Coming soon</em>
+        </div>
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6 7-12a7 7 0 10-14 0c0 6 7 12 7 12z"/><path d="M4 4l16 16"/></svg></div>
+          <b>EXIF Metadata Remover</b><span>Strip GPS location and camera data before you share a photo.</span><em>Coming soon</em>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © <span id="yr"></span> Free Tools Hub · 100% client-side ·
+    <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  $("yr").textContent = new Date().getFullYear();
+
+  /* ---------- theme ---------- */
+  const root = document.documentElement, themeBtn = $("themeBtn");
+  const saved = (() => { try { return localStorage.getItem("theme"); } catch (e) { return null; } })();
+  const setTheme = (t) => { root.setAttribute("data-theme", t); themeBtn.textContent = t === "dark" ? "☀️ Light" : "🌙 Dark"; try { localStorage.setItem("theme", t); } catch (e) {} };
+  setTheme(saved || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+  themeBtn.addEventListener("click", () => setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+
+  /* ---------- ads (only when the AdSense script is present) ---------- */
+  window.addEventListener("load", () => {
+    if (document.querySelector('script[src*="adsbygoogle"]')) {
+      document.querySelectorAll(".ad-ph").forEach((el) => el.remove());
+      document.querySelectorAll("ins.adsbygoogle").forEach(() => { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {} });
+    }
+  });
+
+  /* ---------- helpers ---------- */
+  const fmtBytes = (b) => b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(2) + " MB";
+  const EXT = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" };
+  const supportsWebP = (() => { try { const c = document.createElement("canvas"); c.width = c.height = 1; return c.toDataURL("image/webp").startsWith("data:image/webp"); } catch (e) { return false; } })();
+  if (!supportsWebP) { const o = $("fmt").querySelector('option[value="webp"]'); o.textContent += " — not supported here"; o.disabled = true; }
+
+  const state = { items: [], seq: 0, mode: "px" };
+
+  function targetType(srcType) {
+    const f = $("fmt").value;
+    if (f === "webp") return "image/webp";
+    if (f === "jpeg") return "image/jpeg";
+    if (f === "png") return "image/png";
+    if (srcType === "image/webp" && !supportsWebP) return "image/png";
+    return EXT[srcType] ? srcType : "image/jpeg";
+  }
+
+  async function decode(file) {
+    if ("createImageBitmap" in window) {
+      try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) { /* fallback */ }
+    }
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => { res(img); URL.revokeObjectURL(url); };
+      img.onerror = () => { rej(new Error("Cannot read this image")); URL.revokeObjectURL(url); };
+      img.src = url;
+    });
+  }
+  const encode = (canvas, type, q) => new Promise((res, rej) => canvas.toBlob((b) => b ? res(b) : rej(new Error("Encoding failed")), type, q));
+  const MAX_SIDE = 16384;
+
+  /* Work out output canvas size and where the source lands on it. */
+  function plan(w0, h0) {
+    if (state.mode === "pct") {
+      const s = Number($("pct").value) / 100;
+      const w = Math.max(1, Math.round(w0 * s)), h = Math.max(1, Math.round(h0 * s));
+      return { cw: w, ch: h, sx: 0, sy: 0, sw: w0, sh: h0, dx: 0, dy: 0, dw: w, dh: h };
+    }
+    const W = parseInt($("w").value, 10) || 0, H = parseInt($("h").value, 10) || 0;
+    const full = { sx: 0, sy: 0, sw: w0, sh: h0 };
+    if (!W && !H) return { cw: w0, ch: h0, ...full, dx: 0, dy: 0, dw: w0, dh: h0 };
+    if (W && !H) { const h = Math.max(1, Math.round(h0 * W / w0)); return { cw: W, ch: h, ...full, dx: 0, dy: 0, dw: W, dh: h }; }
+    if (H && !W) { const w = Math.max(1, Math.round(w0 * H / h0)); return { cw: w, ch: H, ...full, dx: 0, dy: 0, dw: w, dh: H }; }
+    const fit = $("fit").value;
+    if (fit === "stretch") return { cw: W, ch: H, ...full, dx: 0, dy: 0, dw: W, dh: H };
+    if (fit === "cover") {
+      const r = Math.max(W / w0, H / h0), sw = W / r, sh = H / r;
+      return { cw: W, ch: H, sx: (w0 - sw) / 2, sy: (h0 - sh) / 2, sw, sh, dx: 0, dy: 0, dw: W, dh: H };
+    }
+    const r = Math.min(W / w0, H / h0), dw = Math.max(1, Math.round(w0 * r)), dh = Math.max(1, Math.round(h0 * r));
+    if (fit === "pad") return { cw: W, ch: H, ...full, dx: Math.round((W - dw) / 2), dy: Math.round((H - dh) / 2), dw, dh };
+    return { cw: dw, ch: dh, ...full, dx: 0, dy: 0, dw, dh }; // contain
+  }
+
+  /* Halve in steps while the source is more than 2x the destination: sharper downscales. */
+  function stepDown(src, sx, sy, sw, sh, dw, dh) {
+    let cur = src, cx = sx, cy = sy, cw = sw, chh = sh;
+    while (cw / 2 >= dw && chh / 2 >= dh) {
+      const nw = Math.max(1, Math.round(cw / 2)), nh = Math.max(1, Math.round(chh / 2));
+      const c = document.createElement("canvas"); c.width = nw; c.height = nh;
+      const x = c.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+      x.drawImage(cur, cx, cy, cw, chh, 0, 0, nw, nh);
+      cur = c; cx = 0; cy = 0; cw = nw; chh = nh;
+    }
+    return { img: cur, sx: cx, sy: cy, sw: cw, sh: chh };
+  }
+
+  async function resize(item) {
+    const type = targetType(item.file.type);
+    const src = await decode(item.file);
+    const p = plan(src.width, src.height);
+    if (p.cw > MAX_SIDE || p.ch > MAX_SIDE) { if (src.close) src.close(); throw new Error("Output larger than " + MAX_SIDE + " px — use a smaller size"); }
+    const s = stepDown(src, p.sx, p.sy, p.sw, p.sh, p.dw, p.dh);
+    const c = document.createElement("canvas"); c.width = p.cw; c.height = p.ch;
+    const ctx = c.getContext("2d");
+    if (type === "image/jpeg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, p.cw, p.ch); }
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(s.img, s.sx, s.sy, s.sw, s.sh, p.dx, p.dy, p.dw, p.dh);
+    if (src.close) src.close();
+
+    const kb = parseInt($("kb").value, 10) || 0;
+    const lossy = type !== "image/png";
+    let blob, note = "";
+    if (kb > 0 && lossy) {
+      const target = kb * 1024;
+      let lo = 0.05, hi = 0.95, best = null;
+      const top = await encode(c, type, 0.92);
+      if (top.size <= target) best = top;
+      else {
+        for (let i = 0; i < 8; i++) {
+          const mid = (lo + hi) / 2, b = await encode(c, type, mid);
+          if (b.size <= target) { best = b; lo = mid; } else hi = mid;
+        }
+      }
+      if (best) blob = best;
+      else { blob = await encode(c, type, 0.05); note = "could not reach " + kb + " KB at this size — try smaller dimensions"; }
+    } else {
+      blob = await encode(c, type, lossy ? 0.9 : undefined);
+      if (kb > 0 && !lossy) note = "PNG is lossless — target KB ignored";
+    }
+    return { blob, type, w: p.cw, h: p.ch, note };
+  }
+
+  function renderItem(item) {
+    const li = document.createElement("li");
+    li.className = "item";
+    li.innerHTML = '<img alt=""><div style="min-width:0"><div class="name"></div><div class="meta">Processing…</div><div class="bar"><span></span></div></div>' +
+      '<div class="act"><button class="btn" type="button" data-a="dl" disabled>Download</button></div>';
+    li.querySelector(".name").textContent = item.file.name;
+    li.querySelector("img").src = item.srcUrl;
+    li.querySelector('[data-a="dl"]').addEventListener("click", () => download(item));
+    item.el = li;
+    $("list").appendChild(li);
+  }
+
+  async function process(item) {
+    const token = ++item.token;
+    const meta = item.el.querySelector(".meta"), bar = item.el.querySelector(".bar span"), btn = item.el.querySelector("button");
+    meta.textContent = "Processing…"; bar.style.width = "35%"; btn.disabled = true;
+    try {
+      if (!item.w0) { const s = await decode(item.file); item.w0 = s.width; item.h0 = s.height; if (s.close) s.close(); }
+      const r = await resize(item);
+      if (token !== item.token) return;
+      if (item.outUrl) URL.revokeObjectURL(item.outUrl);
+      Object.assign(item, { out: r.blob, outType: r.type, outUrl: URL.createObjectURL(r.blob), w: r.w, h: r.h, done: true });
+      item.el.querySelector("img").src = item.outUrl;
+      meta.innerHTML = item.w0 + "×" + item.h0 + " → <b>" + r.w + "×" + r.h + "</b> · " + fmtBytes(item.file.size) + " → " + fmtBytes(r.blob.size) + " · " + EXT[r.type].toUpperCase() +
+        (r.note ? " · <i></i>" : "");
+      if (r.note) meta.querySelector("i").textContent = r.note;
+      bar.style.width = "100%"; btn.disabled = false;
+    } catch (e) {
+      if (token !== item.token) return;
+      item.done = false;
+      meta.innerHTML = "<i></i>"; meta.querySelector("i").textContent = "Error: " + (e && e.message ? e.message : "could not process");
+      bar.style.width = "0";
+    }
+    updateSummary();
+  }
+
+  const outName = (item) => (item.file.name.replace(/\.[^.]+$/, "") || "image") + "-" + item.w + "x" + item.h + "." + EXT[item.outType];
+
+  function download(item) {
+    if (!item.done) return;
+    const a = document.createElement("a");
+    a.href = item.outUrl; a.download = outName(item);
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function updateSummary() {
+    const done = state.items.filter((i) => i.done), box = $("summary");
+    if (!state.items.length) { box.classList.remove("show"); return; }
+    box.classList.add("show");
+    const after = done.reduce((s, i) => s + i.out.size, 0);
+    $("sumText").textContent = done.length + " / " + state.items.length + " images resized · " + fmtBytes(after) + " total";
+    $("zipBtn").disabled = done.length === 0;
+  }
+
+  function addFiles(files) {
+    const ok = [...files].filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
+    if (!ok.length) return;
+    ok.forEach((file) => { const item = { id: ++state.seq, file, srcUrl: URL.createObjectURL(file), token: 0, done: false }; state.items.push(item); renderItem(item); });
+    updateSummary();
+    (async () => { for (const it of state.items) if (!it.done && it.token === 0) await process(it); })();
+  }
+
+  function reprocessAll() {
+    clearTimeout(reprocessAll.t);
+    reprocessAll.t = setTimeout(async () => { for (const it of state.items) await process(it); }, 300);
+  }
+
+  /* ---------- tiny ZIP writer (store, no compression; images are already compressed) ---------- */
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = (u8) => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  async function makeZip(entries) {
+    const enc = new TextEncoder(), parts = [], central = [];
+    let offset = 0;
+    const d = new Date(), dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    for (const { name, blob } of entries) {
+      const data = new Uint8Array(await blob.arrayBuffer()), nm = enc.encode(name), crc = crc32(data);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+      lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
+      parts.push(lh.buffer, nm, data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+      ch.setUint16(28, nm.length, true); ch.setUint32(42, offset, true);
+      central.push(ch.buffer, nm);
+      offset += 30 + nm.length + data.length;
+    }
+    const cSize = central.reduce((s, p) => s + (p.byteLength !== undefined ? p.byteLength : p.length), 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+    end.setUint32(12, cSize, true); end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, end.buffer], { type: "application/zip" });
+  }
+
+  $("zipBtn").addEventListener("click", async () => {
+    const done = state.items.filter((i) => i.done);
+    if (!done.length) return;
+    if (done.length === 1) return download(done[0]);
+    const used = {}, entries = done.map((i) => {
+      let n = outName(i); const k = n.toLowerCase();
+      if (used[k]) n = n.replace(/(\.[^.]+)$/, "-" + (++used[k]) + "$1"); else used[k] = 1;
+      return { name: n, blob: i.out };
+    });
+    const zip = await makeZip(entries), url = URL.createObjectURL(zip), a = document.createElement("a");
+    a.href = url; a.download = "resized-images.zip"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  });
+
+  $("clearBtn").addEventListener("click", () => {
+    state.items.forEach((i) => { URL.revokeObjectURL(i.srcUrl); if (i.outUrl) URL.revokeObjectURL(i.outUrl); });
+    state.items = []; $("list").innerHTML = ""; updateSummary();
+  });
+
+  /* ---------- mode & presets ---------- */
+  document.querySelectorAll(".mode button").forEach((b) => b.addEventListener("click", () => {
+    state.mode = b.dataset.mode;
+    document.querySelectorAll(".mode button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    document.querySelectorAll("[data-for]").forEach((el) => { el.hidden = el.dataset.for !== state.mode; });
+    reprocessAll();
+  }));
+  document.querySelectorAll(".presets button").forEach((b) => b.addEventListener("click", () => {
+    const [w, h] = b.dataset.p.split(",");
+    $("w").value = w; $("h").value = h; $("fit").value = "cover";
+    reprocessAll();
+  }));
+
+  /* ---------- inputs ---------- */
+  const drop = $("drop"), file = $("file");
+  $("pickBtn").addEventListener("click", (e) => { e.stopPropagation(); file.click(); });
+  drop.addEventListener("click", () => file.click());
+  drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } });
+  file.addEventListener("change", () => { addFiles(file.files); file.value = ""; });
+  ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => addFiles(e.dataTransfer.files));
+  window.addEventListener("paste", (e) => { const f = [...((e.clipboardData || {}).files || [])]; if (f.length) addFiles(f); });
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => { if (!drop.contains(e.target)) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
+
+  $("pct").addEventListener("input", () => { $("pctv").textContent = $("pct").value + "%"; reprocessAll(); });
+  ["w", "h", "kb"].forEach((id) => $(id).addEventListener("input", reprocessAll));
+  ["fit", "fmt"].forEach((id) => $(id).addEventListener("change", reprocessAll));
+})();
+</script>
+</body>
+</html>
