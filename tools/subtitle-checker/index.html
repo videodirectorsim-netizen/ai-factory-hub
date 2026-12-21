@@ -1,0 +1,128 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CueProof • Lite | SRT & VTT subtitle checker</title>
+<meta name="description" content="SRT·VTT 자막 겹침과 읽기 속도, 줄 길이를 브라우저에서 검사하세요. Private subtitle checks for SRT and WebVTT.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#172b2c;font:15px/1.55 system-ui,sans-serif;word-break:keep-all}main{max-width:1100px;margin:auto;padding:24px 4%}header,nav,.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #ccd2c8;padding-bottom:18px}b.logo{font-size:24px;letter-spacing:-1px}i{font-style:normal;color:#14725c}small{letter-spacing:.07em;font-weight:700}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.045em;margin:28px 0 6px}p{margin:4px 0 16px;color:#53605c}button,input,textarea,.pick{font:inherit;border:1px solid #bcc8be;border-radius:8px;padding:9px 13px;background:white;color:inherit;max-width:100%}button,.pick{font-weight:650;cursor:pointer}button:hover,.pick:hover{border-color:#168062}button:disabled{opacity:.45;cursor:default}.primary,.pick{background:#12534b;color:white}.drop{background:#e5f1e7;border:1px dashed #83a693;padding:22px;border-radius:12px}.drop small{margin-left:auto}section{background:white;border-radius:14px;padding:20px;margin:18px 0;border:1px solid #dee2da}input{display:block;width:100%;margin-top:5px}label{font-size:14px;font-weight:600}label:not(.pick){flex:1 1 130px}textarea{display:block;width:100%;margin:8px 0}summary{cursor:pointer;font-weight:700}details{margin-top:12px}nav{margin:18px 0}#stats{display:grid;grid-template-columns:repeat(3,1fr);background:#143635;color:#def3df;border-radius:12px;padding:16px;gap:12px}strong{display:block;font-size:28px;color:#d6fe8a}#report{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}th{background:#eef2ed;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #e6ebe5}td{white-space:pre-line;min-width:92px;overflow-wrap:anywhere}td:last-child{min-width:165px;color:#994115}td:nth-child(4){min-width:185px}#msg{color:#9a3721;white-space:pre-line}footer{font-size:13px;color:#546962}#status{overflow-wrap:anywhere}a{color:#13584c} [hidden]{display:none!important}
+</style><link rel="canonical" href="https://ai-factory-hub.pages.dev/tools/subtitle-checker/"></head><body><main><a href="/">← AI Factory</a><header><b class="logo"><i>▥</i> CueProof <small>Lite</small></b><button id="lang">English</button></header>
+<h1 data-t="납품 전, 자막을 한 번에 검수하세요.|Check subtitles before delivery."></h1>
+<p data-t="시간 겹침, 짧은 노출, 긴 줄과 읽기 속도를 확인합니다. 파일은 기기 안에서만 처리합니다.|Check overlaps, short cues, line length and reading speed. Processing stays on this device."></p>
+<div class="drop flex" id="drop"><label class="pick" for="files" data-t="자막 열기|Open subtitles"></label><input id="files" type="file" accept=".srt,.vtt" hidden><button id="demo" data-t="예시 보기|Try sample"></button><small id="limit"></small></div>
+<p id="status"></p><section><div class="flex">
+<label><span data-t="최소 노출 (초)|Min. seconds"></span><input id="sec" type="number" min="0" step="0.1" value="0.8"></label>
+<label><span data-t="줄당 최대 글자|Characters / line"></span><input id="len" type="number" min="1" value="22"></label>
+<label><span data-t="초당 최대 글자|Characters / sec"></span><input id="cps" type="number" min="1" value="15"></label>
+<label><span data-t="최대 줄 수|Max. lines"></span><input id="lines" type="number" min="1" value="2"></label>
+</div>
+
+<details><summary data-t="검수 기준과 지원 범위|Rules and limitations"></summary><p data-t="기본값은 예시입니다. 공백과 기호를 포함하며 줄바꿈과 태그는 글자 수에서 뺍니다. 겹침은 뒤에 시작하는 자막에 표시합니다. 원본 순번은 파일 내 등장 순서입니다. UTF-8 일반 텍스트 자막용으로 VTT 스타일, 위치 설정, 주석, 식별자는 지원하지 않습니다.|Thresholds are examples. Counts include spaces and punctuation, excluding tags and newlines. Overlaps flag the later cue. Numbers follow file order. Use UTF-8 plain cues without VTT styles, settings, notes or identifiers."></p></details>
+</section>
+<div id="stats"></div>
+<nav><button id="filter"></button><button id="csv" data-t="검수표 CSV 저장|Export CSV"></button></nav>
+<p role="alert" id="msg"></p><section id="report"></section><footer id="info"></footer>
+</main><script>
+const $=id=>document.getElementById(id), pro=false
+let en=navigator.language.slice(0,2)!=='ko', only=true, files=[], errors=[], results=[], issues=[],busy=false
+const T=(a,b)=>en?b:a, node=(p,k,s)=>{let x=document.createElement(k);x.textContent=s;p.append(x);return x}
+function clock(v){const m=v.match(/^(?:(\d{2,}):)?([0-5]\d):([0-5]\d)[.,](\d{3})$/);if(!m||v.length>14)throw Error('timestamp');return ((+(m[1]||0)*60+ +m[2])*60+ +m[3])*1000+ +m[4]}
+function stamp(n,sep=','){return [Math.floor(n/3600000),Math.floor(n/60000)%60,Math.floor(n/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')+sep+String(n%1000).padStart(3,'0')}
+function parse(name,s){
+ s=s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/^\s*\n/,'').trimEnd()
+ if(/\.vtt$/i.test(name)){if(!/^WEBVTT[ \t]*\n\s*\n/.test(s))throw Error('WEBVTT');s=s.replace(/^WEBVTT\s+/, '')}
+ if(!s||s.includes('\0'))throw Error('empty')
+ let cues=s.split(/\n[ \t]*\n+/).map((part,i)=>{
+ let a=part.split('\n')
+ if(/^\d+$/.test(a[0])&&/\.srt$/i.test(name))a.shift()
+ let ts=a.shift().trim().split(/\s+-->\s+/)
+ if(ts.length!==2||a.some(l=>l.includes('-->'))||!a.join('').trim())throw Error('#'+(i+1))
+ return {id:i+1,start:clock(ts[0]),end:clock(ts[1]),text:a.join('\n')}
+ })
+ return {name,cues}
+}
+function loadDemo(){files=[parse('01_interview.srt','1\n00:00:01,000 --> 00:00:03,200\n'+T('컷프루프 제작 일지','Cut Proof studio diary')+'\n\n2\n00:00:03,000 --> 00:00:03,500\n'+T('오늘의 첫 번째 촬영을 시작합니다.','Starting the first shoot today.')+'\n\n3\n00:00:05,000 --> 00:00:09,000\n'+T('촬영 준비 완료','Ready to roll'))];errors=[];if(pro)files.push(parse('02_end.vtt','WEBVTT\n\n00:10.000 --> 00:13.000\n'+T('컷프루프','Cut Proof')));render()}
+async function load(list){
+ if(busy||!list.length)return;busy=true;files=[];errors=[];render()
+ try{
+ if(list.length>(pro?40:1)||list.reduce((s,f)=>s+f.size,0)>10000000)throw Error(T('파일 개수 또는 총 10MB 제한을 초과했습니다.','Too many files or over 10 MB.'))
+ let count=0
+ for(const f of list)try{
+ if(!/\.(srt|vtt)$/i.test(f.name))throw Error('SRT / VTT')
+ const file=parse(f.name,new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer()))
+ count+=file.cues.length;if(count>25000)throw Error('25,000 cues max')
+ files.push(file)
+ }catch(e){errors.push(f.name+' · '+e.message)}
+ }catch(e){errors.push(e.message)}finally{busy=false;render()}}
+function config(){let a=['sec','len','cps','lines'];if(pro)a.push('offset')
+ if(a.some(k=>!$(k).value||!$(k).checkValidity()))throw Error(T('입력 기준을 확인하세요.','Check the limits.'))
+ return a.map(k=>+$(k).value)}
+function analyze(){
+ const [sec,len,cps,lines,offset=0]=config()
+ const rules=pro?$('rules').value.split('\n').filter(s=>s.trim()).map(s=>{let p=s.split('=>').map(x=>x.trim());if(p.length!==2||!p[0]||!p[1]||p[1].includes('-->'))throw Error(T('한 줄에 원문 => 교정문 한 쌍을 넣으세요.','Use one original => replacement per line.'));return p}):[]
+ if(rules.length>100)throw Error('Max 100')
+ const dict=new Map(rules),pattern=rules.length?new RegExp([...dict.keys()].sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g'):null
+ let total=0
+ return files.map(f=>{
+ let last=-1
+ const rows=f.cues.map(c=>{
+ let text=pattern?c.text.replace(pattern,m=>dict.get(m)):c.text
+ total+=text.length;if(total>15000000)throw Error('Output too large')
+ let start=c.start+offset,end=c.end+offset,d=(end-start)/1000,flags=[],bad=start<0||d<=0
+ const lens=text.replace(/<[^>]*>/g,'').split('\n').map(s=>[...s].length)
+ if(start<0)flags.push(T('음수 시각','Negative time'))
+ if(d<=0)flags.push(T('종료 시각 오류','Invalid duration'))
+ else{if(d<sec)flags.push(T('짧은 노출','Too short'));if(lens.reduce((a,b)=>a+b,0)>cps*d)flags.push(T('읽기 속도','Too fast'))}
+ if(lens.some(n=>n>len))flags.push(T('긴 줄','Long line'))
+ if(lens.length>lines)flags.push(T('줄 수','Too many lines'))
+ if(start<last)flags.push(T('순서 역전','Out of order'))
+ last=start;if(text!==c.text)flags.push(T('표기 변경','Replaced'))
+ return {c,text,start,end,flags,bad}
+ })
+ let until=-Infinity
+ for(let r of [...rows].sort((a,b)=>a.start-b.start)){if(r.start<until)r.flags.push(T('시간 겹침','Overlap'));until=Math.max(until,r.end)}
+ return {name:f.name,rows}
+ })
+}
+function render(){
+ const report=$('report'),stats=$('stats')
+ report.replaceChildren();stats.replaceChildren();results=[];issues=[]
+ $('status').textContent=busy?'…':files.map(f=>f.name).join(' · ')
+ $('csv').disabled=true;$('demo').disabled=busy;if(pro)$('zip').disabled=true
+ $('filter').textContent=only?T('전체 보기','Show all'):T('검토 항목만','Review only')
+ $('msg').textContent=errors.join('\n')
+ try{results=analyze()}catch(e){$('msg').textContent=e.message;return}
+ const hdr=T(['파일','순번','시작','자막','검토'],['File','#','Start','Caption','Review'])
+ issues=[hdr.concat(T(['종료','이전 자막','원본 시작','원본 종료'],['End','Original caption','Original start','Original end']))]
+ let flagged=0,bad=false
+ const time=n=>n<0?'-'+stamp(-n):stamp(n)
+ for(let f of results)for(let r of f.rows){
+ if(r.flags.length)flagged++;if(r.bad)bad=true
+ issues.push([f.name,r.c.id,time(r.start),r.text,r.flags.join(' · '),time(r.end),r.c.text,time(r.c.start),time(r.c.end)])
+ }
+ const count=issues.length-1
+ ;[T('읽은 파일','Files'),T('전체 자막','Cues'),T('검토 항목','Review')].forEach((s,i)=>node(node(stats,'div',s),'strong',[results.length,count,flagged][i]))
+ if(!count){node(report,'p',T('자막 파일을 끌어 놓거나 예시를 선택하세요.','Drop files or try a sample.'));return}
+ $('csv').disabled=false
+ if(pro){$('zip').disabled=bad||!!errors.length;if(bad||errors.length)$('msg').textContent+='\n'+T('파일 오류와 잘못된 시각을 해결해야 ZIP을 저장할 수 있습니다.','Resolve file and timestamp errors before ZIP export.')}
+ const rows=issues.slice(1).filter(r=>!only||r[4])
+ if(!rows.length){node(report,'p',T('현재 기준에서 검토할 항목이 없습니다.','No flags at these thresholds.'));return}
+ if(rows.length>250)node(report,'p',T('화면에 250개까지 표시합니다. CSV에 전체 내용이 담깁니다.','First 250 shown. CSV includes all rows.'))
+ const tab=node(report,'table','')
+ ;[hdr,...rows.slice(0,250)].forEach((r,i)=>{let tr=node(tab,'tr','');r.slice(0,5).forEach(v=>node(tr,i?'td':'th',v))})
+}
+function csv(){return '\uFEFF'+issues.map(r=>r.map(v=>'"'+String(v).replace(/^(?=\s*[=+@-])/,"'").replace(/"/g,'""')+'"').join(',')).join('\r\n')}
+function download(data,name){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+$('csv').onclick=()=>download(csv(),'CueProof.csv')
+
+function language(){
+ document.documentElement.lang=en?'en':'ko'
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=e.dataset.t.split('|')[+en])
+ $('lang').textContent=en?'한국어':'English'
+ $('limit').textContent='UTF-8 · SRT / VTT · '+(pro?40:1)+T('개 · 총 10 MB',' file(s) · 10 MB total')
+ $('info').textContent=pro?T('원본은 유지합니다. ZIP에는 검수표와 새로 번호를 매긴 일반 자막이 포함됩니다. 글자 치환은 대소문자를 구분하며 태그에도 적용됩니다.','Originals stay untouched. ZIP contains a report and normalized plain subtitles. Case-sensitive replacements also affect markup.'):T('Lite는 단일 파일 검사와 CSV 저장을 지원합니다. Pro는 일괄 검수, 용어 치환, 시간 이동과 ZIP 출력을 제공합니다.','Lite checks one file and exports CSV. Pro adds batch checks, replacements, time shifts and ZIP export.')
+ render()
+}
+$('lang').onclick=()=>{en=!en;language()};$('demo').onclick=loadDemo
+$('files').onchange=e=>{load([...e.target.files]);e.target.value=''}
+$('filter').onclick=()=>{only=!only;render()}
+$('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=e=>{e.preventDefault();load([...e.dataTransfer.files])}
+document.querySelector('section').oninput=render
+language()
+</script></body></html>
