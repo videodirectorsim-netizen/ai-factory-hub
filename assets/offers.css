@@ -1,0 +1,15 @@
+/* Separate optional paid products from the free tool controls. */
+.offer,.store-shelf{--ink:#224db5;--line:#d3dffd;--tint:#f0f5ff}
+#report{max-height:65vh;overflow:auto}
+#report + .offer{--ink:#115d4e;--line:#bcd7c8;--tint:#eaf4ed}
+.offer{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin:22px 0;padding:20px;border-radius:14px;border:1px solid var(--line);background:var(--tint)}
+.offer>div{flex:1 1 410px}
+.offer small{color:var(--ink);font-weight:700;letter-spacing:0}
+.offer h2,.store-shelf h2{font-size:18px;line-height:1.4;margin:5px 0}
+.offer p,.store-shelf p{font-size:14px;line-height:1.65;margin:0}
+.store-link{display:inline-block;text-decoration:none;font-weight:650;color:var(--ink);font-size:14px;line-height:1.5;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:white;overflow-wrap:anywhere}
+.store-link:hover,.store-link:focus-visible{border-color:var(--ink);text-decoration:underline}
+.store-shelf{margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
+.store-shelf>div{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+main:has(nav button[data-filter]:not([data-filter="-1"])[aria-pressed=true]) .store-shelf,main:has(#search:not(:placeholder-shown)) .store-shelf{display:none}
+@media print{.offer,.store-shelf{display:none!important}#report{max-height:none;overflow:visible}}

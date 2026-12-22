@@ -2,7 +2,8 @@
 <meta name="description" content="SRT·VTT 자막 겹침과 읽기 속도, 줄 길이를 브라우저에서 검사하세요. Private subtitle checks for SRT and WebVTT.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#172b2c;font:15px/1.55 system-ui,sans-serif;word-break:keep-all}main{max-width:1100px;margin:auto;padding:24px 4%}header,nav,.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #ccd2c8;padding-bottom:18px}b.logo{font-size:24px;letter-spacing:-1px}i{font-style:normal;color:#14725c}small{letter-spacing:.07em;font-weight:700}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.045em;margin:28px 0 6px}p{margin:4px 0 16px;color:#53605c}button,input,textarea,.pick{font:inherit;border:1px solid #bcc8be;border-radius:8px;padding:9px 13px;background:white;color:inherit;max-width:100%}button,.pick{font-weight:650;cursor:pointer}button:hover,.pick:hover{border-color:#168062}button:disabled{opacity:.45;cursor:default}.primary,.pick{background:#12534b;color:white}.drop{background:#e5f1e7;border:1px dashed #83a693;padding:22px;border-radius:12px}.drop small{margin-left:auto}section{background:white;border-radius:14px;padding:20px;margin:18px 0;border:1px solid #dee2da}input{display:block;width:100%;margin-top:5px}label{font-size:14px;font-weight:600}label:not(.pick){flex:1 1 130px}textarea{display:block;width:100%;margin:8px 0}summary{cursor:pointer;font-weight:700}details{margin-top:12px}nav{margin:18px 0}#stats{display:grid;grid-template-columns:repeat(3,1fr);background:#143635;color:#def3df;border-radius:12px;padding:16px;gap:12px}strong{display:block;font-size:28px;color:#d6fe8a}#report{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}th{background:#eef2ed;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #e6ebe5}td{white-space:pre-line;min-width:92px;overflow-wrap:anywhere}td:last-child{min-width:165px;color:#994115}td:nth-child(4){min-width:185px}#msg{color:#9a3721;white-space:pre-line}footer{font-size:13px;color:#546962}#status{overflow-wrap:anywhere}a{color:#13584c} [hidden]{display:none!important}
-</style><link rel="canonical" href="https://ai-factory-hub.pages.dev/tools/subtitle-checker/"></head><body><main><a href="/">← AI Factory</a><header><b class="logo"><i>▥</i> CueProof <small>Lite</small></b><button id="lang">English</button></header>
+</style><link rel="canonical" href="https://ai-factory-hub.pages.dev/tools/subtitle-checker/"><link rel="stylesheet" href="/assets/offers.css">
+</head><body><main><a href="/">← AI Factory</a><header><b class="logo"><i>▥</i> CueProof <small>Lite</small></b><button id="lang">English</button></header>
 <h1 data-t="납품 전, 자막을 한 번에 검수하세요.|Check subtitles before delivery."></h1>
 <p data-t="시간 겹침, 짧은 노출, 긴 줄과 읽기 속도를 확인합니다. 파일은 기기 안에서만 처리합니다.|Check overlaps, short cues, line length and reading speed. Processing stays on this device."></p>
 <div class="drop flex" id="drop"><label class="pick" for="files" data-t="자막 열기|Open subtitles"></label><input id="files" type="file" accept=".srt,.vtt" hidden><button id="demo" data-t="예시 보기|Try sample"></button><small id="limit"></small></div>
@@ -17,7 +18,10 @@
 </section>
 <div id="stats"></div>
 <nav><button id="filter"></button><button id="csv" data-t="검수표 CSV 저장|Export CSV"></button></nav>
-<p role="alert" id="msg"></p><section id="report"></section><footer id="info"></footer>
+<p role="alert" id="msg"></p><section id="report"></section><aside class="offer"><div><small data-t="CueProof Pro · US$9 · 한 번 결제|CueProof Pro · US$9 · One-time purchase"></small>
+ <h2 data-t="여러 편의 자막을 한꺼번에 고치려면|Editing more than one episode?"></h2>
+ <p data-t="무료판에서 한 파일을 검사하고 CSV를 저장하세요. Pro에서는 최대 40개 파일의 표기와 싱크를 일괄 수정하고 자막과 검수표를 ZIP으로 받습니다.|Check one file and export a CSV here for free. Pro lets you replace text and shift timing across up to 40 files, then download the revised subtitles and report in one ZIP."></p>
+ </div><a class="store-link" href="https://videodirector.gumroad.com/l/lgeyll?utm_source=ai_factory&amp;utm_medium=referral&amp;utm_campaign=video_tools&amp;utm_content=subtitle_checker" target="_blank" rel="noopener noreferrer"><span data-t="Gumroad에서 Pro 보기|View Pro on Gumroad"></span> <span aria-hidden="true">↗</span></a></aside>
 </main><script>
 const $=id=>document.getElementById(id), pro=false
 let en=navigator.language.slice(0,2)!=='ko', only=true, files=[], errors=[], results=[], issues=[],busy=false
@@ -116,7 +120,6 @@ function language(){
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=e.dataset.t.split('|')[+en])
  $('lang').textContent=en?'한국어':'English'
  $('limit').textContent='UTF-8 · SRT / VTT · '+(pro?40:1)+T('개 · 총 10 MB',' file(s) · 10 MB total')
- $('info').textContent=pro?T('원본은 유지합니다. ZIP에는 검수표와 새로 번호를 매긴 일반 자막이 포함됩니다. 글자 치환은 대소문자를 구분하며 태그에도 적용됩니다.','Originals stay untouched. ZIP contains a report and normalized plain subtitles. Case-sensitive replacements also affect markup.'):T('Lite는 단일 파일 검사와 CSV 저장을 지원합니다. Pro는 일괄 검수, 용어 치환, 시간 이동과 ZIP 출력을 제공합니다.','Lite checks one file and exports CSV. Pro adds batch checks, replacements, time shifts and ZIP export.')
  render()
 }
 $('lang').onclick=()=>{en=!en;language()};$('demo').onclick=loadDemo
