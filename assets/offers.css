@@ -13,3 +13,9 @@
 .store-shelf>div{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 main:has(nav button[data-filter]:not([data-filter="-1"])[aria-pressed=true]) .store-shelf,main:has(#search:not(:placeholder-shown)) .store-shelf{display:none}
 @media print{.offer,.store-shelf{display:none!important}#report{max-height:none;overflow:visible}}
+
+.guide{margin-top:24px;line-height:1.7}
+.guide h2{font-size:19px;margin:0 0 10px}
+.guide a{color:#164e93;text-decoration:underline;text-underline-offset:3px}
+@media print{.guide{display:none!important}}
+.share{margin-top:15px}.share span{font-size:14px}
